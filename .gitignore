@@ -1,0 +1,44 @@
+
+# Java
+*.class
+*.jar.tmp
+*.war.tmp
+hs_err_pid*
+replay_pid*
+
+# Maven
+**/target/
+
+# Logs
+*.log
+logs/
+**/standalone/log/
+
+# WildFly - données temporaires et locales
+**/standalone/data/
+**/standalone/tmp/
+**/standalone/deployments/*.deployed
+**/standalone/deployments/*.failed
+
+# MySQL - données locales
+**/mysql/data/
+**/mysql/log/
+**/mysql-files/
+
+# Secrets et variables d'environnement
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# IDE
+.idea/
+.vscode/
+*.iml
+
+# Système
+.DS_Store
+Thumbs.db
+wildfly/config/mgmt-users.properties

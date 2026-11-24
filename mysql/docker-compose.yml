@@ -1,0 +1,47 @@
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: mysql_jee
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "127.0.0.1:3307:3306"
+    volumes:
+      - mysql_jee_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-uroot", "-p$${MYSQL_ROOT_PASSWORD}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      jee_backend:
+        aliases:
+          - mysql
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: phpmyadmin_jee
+    restart: unless-stopped
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+      UPLOAD_LIMIT: 64M
+    ports:
+      - "127.0.0.1:8081:80"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - jee_backend
+
+volumes:
+  mysql_jee_data:
+    name: mysql_jee_data
+
+networks:
+  jee_backend:
+    external: true
+    name: jee_backend

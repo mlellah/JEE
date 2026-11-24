@@ -1,0 +1,28 @@
+
+services:
+  wildfly:
+    image: quay.io/wildfly/wildfly:42.0.0.Final-jdk21
+    container_name: wildfly_jee
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8080:8080"
+      - "127.0.0.1:9990:9990"
+
+    volumes:
+      - ./config/mgmt-users.properties:/opt/jboss/wildfly/standalone/configuration/mgmt-users.properties
+      - ./config/mgmt-groups.properties:/opt/jboss/wildfly/standalone/configuration/mgmt-groups.properties
+      - ./driver/mysql:/opt/jboss/wildfly/modules/com/mysql/main:ro
+
+    command:
+      - /opt/jboss/wildfly/bin/standalone.sh
+      - -b
+      - 0.0.0.0
+      - -bmanagement
+      - 0.0.0.0
+    networks:
+      - jee_backend
+networks:
+  jee_backend:
+    external: true
+    name: jee_backend
