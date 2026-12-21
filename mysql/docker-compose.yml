@@ -24,7 +24,7 @@ services:
   phpmyadmin:
     image: phpmyadmin:latest
     container_name: phpmyadmin_jee
-    restart: unless-stopped
+   # restart: unless-stopped
     environment:
       PMA_HOST: mysql
       PMA_PORT: 3306
