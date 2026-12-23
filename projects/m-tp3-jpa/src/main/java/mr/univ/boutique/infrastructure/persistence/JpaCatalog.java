@@ -11,7 +11,10 @@ import java.util.Optional;
 import jakarta.transaction.Transactional;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.persistence.PersistenceContext;
+
+import java.time.LocalDateTime;
 
 /**
  * Catalogue en base de données. Il remplacera InMemoryCatalog sans modifier ni
@@ -23,6 +26,9 @@ import jakarta.persistence.PersistenceContext;
 
 @ApplicationScoped
 public class JpaCatalog implements Catalog {
+
+    @Inject
+    AuditLog auditLog;
 
     // TODO S9-2 : faire injecter l'EntityManager géré par le serveur
     // (@PersistenceContext(unitName = "boutiquePU"))
@@ -50,9 +56,20 @@ public class JpaCatalog implements Catalog {
     // transaction :
     // annotez-les @Transactional (jakarta.transaction.Transactional)
 
+    //  @Transactional(Transactional.TxType.REQUIRES_NEW)
+    // public void record(String action) {
+    //     em.persist(new AuditEntry(LocalDateTime.now(), action));
+    // }
+
+
     @Override
     @Transactional
     public Product add(Product product) {
+
+        auditLog.record("Tentative d'ajout : " + product.name());
+
+        // this.record("Tentative d'ajout : " + product.name());
+
         ProductEntity entity = new ProductEntity(product.name(), product.price(), product.stock());
         em.persist(entity);
         // if (product.name().startsWith("Test")) throw new
@@ -61,6 +78,7 @@ public class JpaCatalog implements Catalog {
         if (product.price().compareTo(new BigDecimal("1000000")) > 0) {
             throw new IllegalArgumentException("Prix supérieur au plafond de 1000000 MRU");
         }
+
         return entity.toDomain();
         // throw new UnsupportedOperationException("TODO S9-2");
     }
